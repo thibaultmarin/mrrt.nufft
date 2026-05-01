@@ -7,9 +7,9 @@ from os.path import join as pjoin, dirname, exists
 import tempfile
 import shutil
 
-from distutils.errors import CompileError, LinkError
+from setuptools.errors import CompileError, LinkError
 
-from distutils import log
+import logging as log
 
 
 # Path of file to which to write C conditional vars from build-time checks
@@ -105,7 +105,7 @@ def add_flag_checking(build_ext_class, flag_defines, top_package_dir=""):
                     good_compile_flags += compile_flags
                     good_link_flags += link_flags
                 else:
-                    log.warn(
+                    log.warning(
                         "Flags {0} omitted because of compile or link "
                         "error".format(compile_flags + link_flags)
                     )
