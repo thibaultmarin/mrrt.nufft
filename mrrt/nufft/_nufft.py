@@ -1502,7 +1502,7 @@ def nufft_adj(obj, xk, copy=True, return_psf=False, grid_only=False, xp=None):
         xk_all = obj.interp_table_adj(obj, xk)
     else:
         # interpolate using precomputed sparse matrix
-        xk_all = obj.p.H * xk  # [*Kd, *L]
+        xk_all = obj.p.getH() * xk  # [*Kd, *L]
 
     if grid_only:
         # return raw gridded samples prior to FFT and truncation

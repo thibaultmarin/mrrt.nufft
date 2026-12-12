@@ -4,9 +4,8 @@ import sys
 from os.path import join as pjoin
 from setuptools import setup, find_packages
 from setuptools.command.test import test as TestCommand
-from distutils.extension import Extension
-from Cython.Distutils import build_ext
-from Cython.Build import cythonize
+from setuptools import Extension
+from Cython.Build import build_ext, cythonize
 
 from setup_helpers import add_flag_checking, make_np_ext_builder
 
@@ -19,7 +18,7 @@ with open(ver_file) as f:
 # Give setuptools a hint to complain if it's too old a version
 # 24.2.0 added the python_requires option
 # Should match pyproject.toml
-SETUP_REQUIRES = ["setuptools >= 24.2.0"]
+SETUP_REQUIRES = ["setuptools >= 24.2.0", "packaging"]
 # This enables setuptools to install wheel on-the-fly
 SETUP_REQUIRES += ["wheel"] if "bdist_wheel" in sys.argv else []
 
@@ -68,10 +67,11 @@ extbuilder = make_np_ext_builder(extbuilder)
 # cython check
 try:
     import cython
+    import packaging.version
 
     # check that cython version is > 0.21
-    cython_version = cython.__version__
-    if float(cython_version.partition(".")[2][:2]) < 21:
+    cython_version = packaging.version.parse(cython.__version__)
+    if cython_version < packaging.version.parse('0.21'):
         raise ImportError
     build_cython = True
 except ImportError:
@@ -123,7 +123,7 @@ ext_nufft = Extension(
     depends=[
         "mrrt/nufft/_extensions/c/nufft_table.template.c",
         "mrrt/nufft/_extensions/c/nufft_table.template.h",
-        "mrrt/nufft/_extensions/c/templating.h"
+        "mrrt/nufft/_extensions/c/templating.h",
         "mrrt/nufft/_extensions/c/nufft_table.h",
         "mrrt/nufft/_extensions/_nufft_table.pxd",
     ],
@@ -144,7 +144,7 @@ if os.environ.get("CYTHON_TRACE"):
     cython_macros.append(("CYTHON_TRACE_NOGIL", 1))
 
 ext_modules = cythonize(
-    ext_modules, compiler_directives=cythonize_opts, language_level=2
+    ext_modules, compiler_directives=cythonize_opts, language_level=3
 )
 
 # setup(
@@ -211,7 +211,6 @@ ext_modules = cythonize(
 
 opts = dict(
     name=NAME,
-    namespace_package=["mrrt"],
     maintainer=MAINTAINER,
     maintainer_email=MAINTAINER_EMAIL,
     description=DESCRIPTION,
